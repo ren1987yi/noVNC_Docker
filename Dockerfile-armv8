@@ -1,0 +1,25 @@
+FROM arm64v8/python:3.11
+
+
+EXPOSE 80
+
+
+ADD ./src /app
+WORKDIR /app
+
+RUN apt-get clean
+RUN apt-get update
+
+RUN apt-get -y install python3-pip
+RUN pip3 install --upgrade pip
+
+WORKDIR /app/websockify
+
+RUN python setup.py install
+
+WORKDIR /app
+
+WORKDIR /app/noVNC
+
+
+CMD ["python","-m" ,"websockify" , "--web",".","--token-plugin","param_token_plugin.ParamTokenPlugin","80"]
